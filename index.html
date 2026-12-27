@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ميقات</title>
+<meta name="claude:search" content="تطبيق ميقات: مواقيت الصلاة واتجاه القبلة وسبحة إلكترونية. يختار المستخدم مدينته ويتابع الوقت المتبقي للصلاة القادمة ويعدّ التسبيح.">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f0ef;--card:#fff;--ink:#10343a;--mute:#55727a;--brass:#8a6414;--deep:#0f4c54;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081f24;--card:#10323a;--ink:#e6f1ef;--mute:#98b6ba;--brass:#e0b354;--deep:#14505a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#081f24;--card:#10323a;--ink:#e6f1ef;--mute:#98b6ba;--brass:#e0b354;--deep:#14505a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif}
+main{max-width:420px;margin:auto;padding:16px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+h1{font:700 1.5rem "Reem Kufi",Tahoma,sans-serif;margin:0;flex:1}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid transparent;border-radius:12px;padding:9px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--brass)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+[aria-pressed="true"]{border-color:var(--brass);color:var(--brass);font-weight:700}
+.arch{background:var(--deep);color:#fff;border-radius:50% 50% 20px 20px/45% 45% 20px 20px;text-align:center;padding:48px 16px 22px}
+.arch b{display:block;font:700 2.4rem "Reem Kufi",Tahoma,sans-serif}
+.arch span{font-size:1.5rem;font-variant-numeric:tabular-nums}
+ul{list-style:none;padding:0;margin:14px 0}
+li{display:flex;justify-content:space-between;background:var(--card);padding:13px 16px;border-radius:12px;margin-bottom:6px;border:1px solid transparent}
+li.next{border-color:var(--brass);color:var(--brass);font-weight:700}
+small{color:var(--mute);display:block;line-height:1.7}
+section{text-align:center}
+#dial{width:250px;height:250px;margin:20px auto;border-radius:50%;background:var(--card);border:6px solid var(--deep);position:relative;transition:transform .2s}
+#dial i{position:absolute;top:8px;left:0;right:0;font-style:normal;color:var(--mute)}
+#needle{position:absolute;inset:0}
+#needle::before{content:"🕋";position:absolute;top:34px;left:0;right:0;font-size:2rem}
+#needle::after{content:"";position:absolute;left:calc(50% - 3px);top:80px;height:45px;width:6px;background:var(--brass);border-radius:3px}
+#bead{width:220px;height:220px;border-radius:50%;margin:20px auto;display:block;background:var(--deep);color:#fff;font:700 4rem "Reem Kufi",Tahoma,sans-serif;border:8px solid var(--brass);touch-action:manipulation}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg width="72" height="72" viewBox="0 0 96 96" role="img" aria-label="شخص ساجد يصلي"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#08262e"/><stop offset="1" stop-color="#1c7078"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#sky)"/><path d="M66 12a14 14 0 1 0 16 20a12 12 0 0 1-16-20Z" fill="#f0c765"/><g fill="#f0c765"><circle cx="22" cy="20" r="1.5"/><circle cx="42" cy="14" r="1"/><circle cx="32" cy="32" r="1"/></g><path d="M10 76H86L90 84H6Z" fill="#a8433a"/><path d="M12 80H84" stroke="#f0c765" stroke-width="1.5"/><ellipse cx="41" cy="77" rx="5" ry="2.5" fill="#e8b894"/><ellipse cx="55" cy="77" rx="5" ry="2.5" fill="#e8b894"/><path d="M48 38C39 38 34 42 33 50L30 66L35 67L38 56L34 76H62L58 56L61 67L66 66L63 50C62 42 57 38 48 38Z" fill="#fff"/><circle cx="48" cy="31" r="8" fill="#e8b894"/><path d="M39.5 31C39 18 57 18 56.5 31Q48 27 39.5 31Z" fill="#f4f4ee" stroke="#f0c765" stroke-width="1"/><g fill="none" stroke="#10343a" stroke-width="1.2"><circle cx="44.5" cy="32.5" r="2.8"/><circle cx="51.5" cy="32.5" r="2.8"/><path d="M47.3 32.5h1.4M41.7 32L40 31M54.3 32L56 31"/></g></svg>
+<h1>ميقات</h1>
+<select id="city" aria-label="المدينة"></select>
+</header>
+<nav>
+<button data-t="times" aria-pressed="true">المواقيت</button>
+<button data-t="qibla" aria-pressed="false">القبلة</button>
+<button data-t="tasbih" aria-pressed="false">السبحة</button>
+</nav>
+<section id="times">
+<div class="arch">الصلاة القادمة<b id="nName"></b><span id="left" dir="ltr"></span></div>
+<ul id="list"></ul>
+<p><button id="adhan" aria-pressed="false">تشغيل تنبيه الأذان</button> <button id="test">جرّب الصوت</button></p>
+<label><small>اختار ملف صوت الأذان من جهازك</small><input type="file" id="file" accept="audio/*"></label>
+<small id="amsg">التنبيه بيشتغل والصفحة مفتوحة بس. من غير ملف هتسمع نغمة قصيرة.</small>
+<button id="loc">استخدم موقعي</button>
+<small id="msg">الحساب بطريقة الهيئة المصرية العامة للمساحة. قارن بمواقيت مسجدك.</small>
+</section>
+<section id="qibla" hidden>
+<div id="dial"><i>شمال</i><div id="needle"></div></div>
+<p id="deg"></p>
+<button id="start">شغّل البوصلة</button>
+<small id="cmsg">من غير البوصلة: وجّه علامة «شمال» ناحية الشمال الحقيقي، والسهم يشاور على القبلة.</small>
+</section>
+<section id="tasbih" hidden>
+<select id="zikr" aria-label="الذكر"><option>سبحان الله</option><option>الحمد لله</option><option>الله أكبر</option><option>لا إله إلا الله</option><option>أستغفر الله</option></select>
+<button id="bead">0</button>
+<p id="round"></p>
+<button id="goal">الدورة: 33</button> <button id="reset">تصفير</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const cities=[["القاهرة",30.044,31.236,"Africa/Cairo"],["الإسكندرية",31.200,29.919,"Africa/Cairo"],["المنصورة",31.041,31.378,"Africa/Cairo"],["طنطا",30.787,31.000,"Africa/Cairo"],["أسيوط",27.181,31.184,"Africa/Cairo"],["الأقصر",25.687,32.640,"Africa/Cairo"],["أسوان",24.089,32.900,"Africa/Cairo"]];
+cities.forEach((c,i)=>$("city").add(new Option(c[0],i)));
+$("city").value=load("city")||0;
+let place=cities[$("city").value]||cities[0];
+const R=Math.PI/180,sin=d=>Math.sin(d*R),cos=d=>Math.cos(d*R),tan=d=>Math.tan(d*R),fix=(a,n)=>(a%n+n)%n;
+function offset(date,tz){
+ const p={};new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(date).forEach(x=>p[x.type]=+x.value);
+ return {p,h:(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(date/1000)*1000)/36e5};
+}
+function times(add){
+ const [,lat,lng,tz]=place,now=offset(new Date(),tz).p;
+ const day=Date.UTC(now.year,now.month-1,now.day+add,12);
+ const d=day/864e5-10957.5-lng/360;
+ const g=fix(357.529+.98560028*d,360),q=fix(280.459+.98564736*d,360),L=q+1.915*sin(g)+.02*sin(2*g),e=23.439-.00000036*d;
+ const ra=fix(Math.atan2(cos(e)*sin(L),cos(L))/R/15,24),dec=Math.asin(sin(e)*sin(L))/R;
+ const eq=fix(q/15-ra+12,24)-12;
+ const noon=12-eq-lng/15;
+ const ha=alt=>Math.acos((sin(alt)-sin(lat)*sin(dec))/(cos(lat)*cos(dec)))/R/15;
+ const asr=Math.atan(1/(1+tan(Math.abs(lat-dec))))/R;
+ const hrs=[noon-ha(-19.5),noon-ha(-.833),noon,noon+ha(asr),noon+ha(-.833),noon+ha(-17.5)];
+ const base=day-432e5;
+ return ["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"].map((n,i)=>[n,new Date(Math.round((base+hrs[i]*36e5)/6e4)*6e4)]);
+}
+function tick(){
+ const now=new Date(),today=times(0);
+ const next=today.find((x,i)=>i!==1&&x[1]>now)||times(1)[0];
+ const s=Math.max(0,Math.floor((next[1]-now)/1000));
+ $("nName").textContent=next[0];
+ $("left").textContent=[s/3600,s%3600/60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");
+ const f=new Intl.DateTimeFormat("ar-EG",{timeZone:place[3],hour:"numeric",minute:"2-digit"});
+ $("list").innerHTML=today.map(x=>`<li class="${x[0]===next[0]?"next":""}"><span>${x[0]}</span><span>${f.format(x[1])}</span></li>`).join("");
+}
+let qib=0,head=0;
+function turn(){$("dial").style.transform=`rotate(${-head}deg)`}
+function setQibla(){
+ const [,lat,lng]=place,d=39.8262-lng;
+ qib=fix(Math.atan2(sin(d),cos(lat)*tan(21.4225)-sin(lat)*cos(d))/R,360);
+ $("needle").style.transform=`rotate(${qib}deg)`;
+ $("deg").textContent=`القبلة على ${Math.round(qib)} درجة من الشمال`;
+}
+$("city").onchange=e=>{place=cities[e.target.value];save("city",e.target.value);setQibla();tick()};
+$("loc").onclick=()=>{
+ const fail=()=>$("msg").textContent="تعذر تحديد موقعك هنا. اختار أقرب مدينة من القائمة فوق.";
+ if(!navigator.geolocation)return fail();
+ navigator.geolocation.getCurrentPosition(p=>{place=["موقعي",p.coords.latitude,p.coords.longitude,Intl.DateTimeFormat().resolvedOptions().timeZone];setQibla();tick();$("msg").textContent="المواقيت دلوقتي حسب موقعك."},fail);
+};
+function onTurn(e){
+ const h=e.webkitCompassHeading??(e.absolute&&e.alpha!=null?360-e.alpha:null);
+ if(h==null)return;
+ head=h;turn();$("cmsg").textContent="امسك الموبايل مستوي ولف لحد ما 🕋 تبقى فوق. الدقة تقريبية.";
+}
+$("start").onclick=async()=>{
+ try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
+ addEventListener("deviceorientationabsolute",onTurn);addEventListener("deviceorientation",onTurn);
+ $("cmsg").textContent="لو السهم متحركش، البوصلة مش متاحة هنا: وجّه «شمال» ناحية الشمال بنفسك.";
+};
+let count=+load("count")||0,goal=+load("goal")||33;
+function show(){$("bead").textContent=count%goal;$("round").textContent=`الإجمالي ${count}، دورات مكتملة ${Math.floor(count/goal)}`;$("goal").textContent="الدورة: "+goal;save("count",count);save("goal",goal)}
+$("bead").onclick=()=>{count++;if(navigator.vibrate)navigator.vibrate(count%goal?20:200);show()};
+$("goal").onclick=()=>{goal=goal===33?100:33;show()};
+$("reset").onclick=()=>{count=0;show()};
+$("zikr").onchange=()=>{count=0;show()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>document.querySelectorAll("nav button").forEach(o=>{o.setAttribute("aria-pressed",o===b);$(o.dataset.t).hidden=o!==b}));
+let on=false,sound=null,ctx=null,last=Date.now();
+function db(mode,run){try{const r=indexedDB.open("miqat",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>run(r.result.transaction("s",mode).objectStore("s"))}catch(e){}}
+function useSound(blob){sound=new Audio(URL.createObjectURL(blob))}
+db("readonly",s=>{const g=s.get("adhan");g.onsuccess=()=>g.result&&useSound(g.result)});
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;useSound(f);db("readwrite",s=>s.put(f,"adhan"));$("amsg").textContent="تم اختيار صوت الأذان. اضغط «جرّب الصوت»."};
+function beep(){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume();[0,.5,1].forEach(t=>{const o=ctx.createOscillator();o.connect(ctx.destination);o.frequency.value=660;o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.3)})}
+function ring(){if(!sound)return beep();sound.currentTime=0;sound.play().catch(beep)}
+$("test").onclick=()=>{if(sound&&!sound.paused)sound.pause();else ring()};
+$("adhan").onclick=()=>{on=!on;$("adhan").setAttribute("aria-pressed",on);$("adhan").textContent=on?"تنبيه الأذان شغال":"تشغيل تنبيه الأذان";if(on){ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();ctx.resume()}else if(sound)sound.pause()};
+setInterval(()=>{const now=Date.now(),hit=times(0).find((x,i)=>i!==1&&x[1]>last&&x[1]<=now);last=now;if(on&&hit){$("amsg").textContent="حان الآن وقت صلاة "+hit[0];ring()}},1000);
+setQibla();show();tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
